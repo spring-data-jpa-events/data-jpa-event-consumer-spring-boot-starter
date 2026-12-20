@@ -4,7 +4,6 @@ plugins {
 
   id 'com.diffplug.spotless'
   id 'io.freefair.lombok'
-  id 'io.spring.dependency-management'
 }
 
 repositories {
@@ -23,15 +22,16 @@ spotless {
   ratchetFrom 'origin/main'
   java {
     target project.fileTree(dir: 'src', include: '**/*.java')
-    googleJavaFormat('1.27.0')
+    googleJavaFormat('1.28.0')
     removeUnusedImports()
   }
 }
 
-dependencyManagement {
-	imports {
-		mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
-	}
+dependencies {
+  implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+  testImplementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+  annotationProcessor platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+  testAnnotationProcessor platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
 }
 
 test {
