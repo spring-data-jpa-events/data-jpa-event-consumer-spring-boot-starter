@@ -1,9 +1,9 @@
 package com.github.spring.data.jpa.event.consumer.mapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.spring.data.jpa.event.consumer.EntityEvent;
 import com.github.spring.data.jpa.event.consumer.EntityEventConsumerException;
 import lombok.AllArgsConstructor;
+import tools.jackson.databind.ObjectMapper;
 
 @AllArgsConstructor
 public class EntityEventMapperDefaultImpl<E> implements EntityEventMapper<E> {

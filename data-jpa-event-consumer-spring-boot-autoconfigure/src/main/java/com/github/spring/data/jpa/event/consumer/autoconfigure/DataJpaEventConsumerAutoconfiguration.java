@@ -2,7 +2,6 @@ package com.github.spring.data.jpa.event.consumer.autoconfigure;
 
 import static java.util.stream.Collectors.toSet;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.spring.data.jpa.event.consumer.EntityEventToJpaHandler;
 import com.github.spring.data.jpa.event.consumer.mapper.EntityEventMapperDefaultImpl;
 import jakarta.persistence.EntityManager;
@@ -18,6 +17,7 @@ import org.springframework.data.jpa.repository.support.JpaEntityInformation;
 import org.springframework.data.jpa.repository.support.JpaEntityInformationSupport;
 import org.springframework.data.repository.support.Repositories;
 import org.springframework.kafka.core.KafkaTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @ConditionalOnClass({KafkaTemplate.class, ObjectMapper.class})
