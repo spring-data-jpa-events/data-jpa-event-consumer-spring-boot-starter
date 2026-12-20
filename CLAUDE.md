@@ -7,17 +7,19 @@ Spring Boot starter (part of the `spring-data-jpa-events` org). Annotate a local
 - `data-jpa-event-consumer-spring-boot-autoconfigure` — `@EventDriven` annotation, `DataJpaEventConsumerAutoconfiguration` (scans JPA metamodel, looks up repositories with `Repositories`, builds handlers; fails with `IllegalStateException` if no repository exists), `KafkaEntityEventConsumer` (single `@KafkaListener(id="entityEventConsumer", topics="#{@entityEventTopics}")` routing by topic).
 - `data-jpa-event-consumer-spring-boot-starter` — empty aggregator (`api` of the two modules above).
 - `data-jpa-event-consumer-spring-boot-sample-app` — sample + tests (`SampleApplicationIT`, test-side `EventProducer`/`RemoteUserEntity` simulate the remote service; Testcontainers Postgres + embedded Kafka).
-- `buildSrc` — convention plugin `jpa-events.java-convention` (Java 17, Lombok, Spotless google-java-format 1.27.0, Spring Boot 3.5.12 BOM, GitHub Packages publishing, test filter `*Test|*IT|*CT`).
+- `buildSrc` — convention plugin `jpa-events.java-convention` (Java 17 toolchain, Lombok, Spotless google-java-format 1.37.0, Spring Boot 4.2.1 BOM via Gradle `platform()` imports, Jackson 3 (`tools.jackson`) managed by the Boot BOM, GitHub Packages publishing, test filter `*Test|*IT|*CT`).
 
 ## Commands
-- `./gradlew build` / `./gradlew test` (ITs need Docker).
+- `./gradlew build` / `./gradlew test` (ITs need Docker; `SampleApplicationIT` runs 3 tests).
 - `./gradlew spotlessApply` before committing (ratchets from `origin/main`).
-- Releases via `semantic-release` on `main`; use conventional commits. Version from git tags.
+- Run Gradle on **JDK 25**: google-java-format 1.37.0 does not run on JDK 17 and older versions (< 1.30.0) do not run on JDK 25. CI (`gradle.yml`, `gradle-publish.yml`) uses JDK 25 (Temurin); the compile toolchain stays Java 17.
+- Releases via `semantic-release` on `main`; use conventional commits. `feat:`/`fix:` cut a release, `build:`/`ci:`/`docs:`/`chore:`/`refactor:` do not. Version from git tags.
 
 ## Conventions & gotchas
 - Package root: `com.github.spring.data.jpa.event.consumer[...]`.
 - One handler per topic: `KafkaEntityEventConsumer` builds a `toMap` by topic, so two `@EventDriven` entities on the same topic would throw at startup.
-- Unlike the producer repo, the convention plugin here has no jackson-bom override (Spring Boot 3.5.12 bump covers CVEs); the two `buildSrc` copies have drifted (Boot 3.5.11 vs 3.5.12) — keep them in sync when bumping.
+- The two repos' `buildSrc` convention plugins are copies and have drifted before; when bumping Spring Boot, Spotless/google-java-format or the CI JDK, change both repos (currently both: Boot 4.2.1, google-java-format 1.37.0).
+- Dependabot Updates runs on this repo were failing on recent `main` commits (cause not investigated).
 - The publishing URL in the convention plugin still points at the *producer* repo's GitHub Packages (`.../data-jpa-event-producer-spring-boot-starter`); likely a copy-paste bug to fix before publishing this artifact.
 - Kafka is the only transport. Keep the JSON contract compatible with the producer's `EntityEvent`.
 - Don't create PRs/commit unless asked; develop on the assigned feature branch.
