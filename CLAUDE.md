@@ -13,13 +13,12 @@ Spring Boot starter (part of the `spring-data-jpa-events` org). Annotate a local
 - `./gradlew build` / `./gradlew test` (ITs need Docker; `SampleApplicationIT` runs 3 tests).
 - `./gradlew spotlessApply` before committing (ratchets from `origin/main`).
 - Run Gradle on **JDK 25**: google-java-format 1.37.0 does not run on JDK 17 and older versions (< 1.30.0) do not run on JDK 25. CI (`gradle.yml`, `gradle-publish.yml`) uses JDK 25 (Temurin); the compile toolchain stays Java 17.
-- Releases via `semantic-release` on `main`; use conventional commits. `feat:`/`fix:` cut a release, `build:`/`ci:`/`docs:`/`chore:`/`refactor:` do not. Version from git tags.
+- Release flow: squash-merge a PR to `main` (the PR title is the commit message; use conventional commits: `feat:`/`fix:` cut a release, `build:`/`ci:`/`docs:`/`chore:`/`refactor:` do not) -> the `release` job in `gradle.yml` runs `semantic-release` with a **GitHub App token** (`vars.RELEASE_APP_CLIENT_ID`, `secrets.RELEASE_APP_PRIVATE_KEY`; releases created with the default `GITHUB_TOKEN` do not trigger other workflows) -> the release triggers `gradle-publish.yml`, which builds and publishes to GitHub Packages. `gradle-publish.yml` can also be run by hand with a `tag` input. The version is the latest git tag without the leading `v` (`build.gradle`).
 
 ## Conventions & gotchas
 - Package root: `com.github.spring.data.jpa.event.consumer[...]`.
 - One handler per topic: `KafkaEntityEventConsumer` builds a `toMap` by topic, so two `@EventDriven` entities on the same topic would throw at startup.
 - The two repos' `buildSrc` convention plugins are copies and have drifted before; when bumping Spring Boot, Spotless/google-java-format or the CI JDK, change both repos (currently both: Boot 4.2.1, google-java-format 1.37.0).
-- Dependabot Updates runs on this repo were failing on recent `main` commits (cause not investigated).
-- The publishing URL in the convention plugin still points at the *producer* repo's GitHub Packages (`.../data-jpa-event-producer-spring-boot-starter`); likely a copy-paste bug to fix before publishing this artifact.
+- Transitive dependencies Dependabot cannot update (it only edits declared versions) are pinned with Gradle constraints in the convention plugin (`snappy-java`, `lz4-java`); remove them once Boot's managed Kafka ships fixed versions. Prefer Spring Boot's managed versions otherwise.
 - Kafka is the only transport. Keep the JSON contract compatible with the producer's `EntityEvent`.
 - Don't create PRs/commit unless asked; develop on the assigned feature branch.
